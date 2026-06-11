@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinero con IA — Sebastian Bedoya</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #04040E;
+    --surface: #0A0A1C;
+    --surface2: #101028;
+    --cyan: #00D4FF;
+    --purple: #7C3AED;
+    --purple-light: #A855F7;
+    --text: #E2E2F0;
+    --muted: #7070A0;
+    --border: rgba(124,58,237,0.18);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  h1,h2,h3,h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    line-height: 1.15;
+  }
+
+  a { text-decoration: none; }
+
+  /* URGENCY BAR */
+  .urgency-bar {
+    background: linear-gradient(90deg, #7C3AED, #00D4FF, #7C3AED);
+    background-size: 200% 100%;
+    animation: gradientMove 4s linear infinite;
+    color: #fff;
+    text-align: center;
+    padding: 11px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 100px 24px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow-1 {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 65%);
+    top: -150px; right: -200px;
+    pointer-events: none;
+  }
+
+  .hero-glow-2 {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,58,237,0.09) 0%, transparent 65%);
+    bottom: -100px; left: -150px;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 72px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.07);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 .accent {
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--purple-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 44px;
+    line-height: 1.75;
+    max-width: 520px;
+  }
+
+  .hero-sub strong { color: var(--text); font-weight: 600; }
+
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .price-old {
+    font-size: 20px;
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .price-new {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .price-currency {
+    font-size: 22px;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .price-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .cta-btn {
+    display: block;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 100%);
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: center;
+    padding: 18px 36px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 32px rgba(0,212,255,0.2);
+    text-transform: uppercase;
+    max-width: 400px;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 48px rgba(0,212,255,0.35);
+  }
+
+  .hero-trust-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .trust-item {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .trust-dot {
+    width: 5px; height: 5px;
+    background: var(--cyan);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* BOOK VISUAL */
+  .book-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .book-visual {
+    width: 280px;
+    background: linear-gradient(160deg, #0E0E2A 0%, #1A1A40 100%);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 20px;
+    padding: 44px 32px;
+    text-align: center;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.03),
+      0 40px 80px rgba(0,0,0,0.6),
+      0 0 60px rgba(0,212,255,0.08);
+    position: relative;
+    overflow: hidden;
+    animation: floatBook 5s ease-in-out infinite;
+  }
+
+  @keyframes floatBook {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .book-visual::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .book-ai-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--cyan), var(--purple-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+    display: block;
+    letter-spacing: -0.04em;
+  }
+
+  .book-visual-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .book-visual-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 20px;
+  }
+
+  .book-author-line {
+    font-size: 12px;
+    color: var(--cyan);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 96px 24px;
+  }
+
+  .section-inner {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 14px;
+  }
+
+  .section h2 {
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .section-lead {
+    font-size: 18px;
+    color: var(--muted);
+    margin-bottom: 56px;
+    max-width: 580px;
+    line-height: 1.7;
+  }
+
+  /* PROBLEM */
+  .bg-surface { background: var(--surface); }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .problem-card {
+    background: var(--surface2);
+    border: 1px solid rgba(255,80,80,0.12);
+    border-radius: 16px;
+    padding: 32px 28px;
+  }
+
+  .problem-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,80,80,0.5);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .problem-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .problem-card p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+  /* BENEFITS */
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .benefit-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .benefit-mark {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .benefit-mark svg {
+    width: 11px; height: 11px;
+    stroke: var(--cyan);
+    stroke-width: 2.5;
+    fill: none;
+  }
+
+  .benefit-item p {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* METHODS */
+  .methods-list { display: grid; gap: 16px; }
+
+  .method-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 24px;
+    align-items: center;
+    transition: border-color 0.2s;
+  }
+
+  .method-card:hover { border-color: rgba(0,212,255,0.3); }
+
+  .method-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    opacity: 0.5;
+  }
+
+  .method-content h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .method-content p { font-size: 14px; color: var(--muted); }
+
+  .method-badge {
+    background: rgba(0,212,255,0.07);
+    border: 1px solid rgba(0,212,255,0.15);
+    color: var(--cyan);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* BONUSES */
+  .bonuses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .bonus-card {
+    background: var(--surface2);
+    border: 1px solid rgba(124,58,237,0.25);
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+  }
+
+  .bonus-label {
+    position: absolute;
+    top: 20px; right: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--purple-light);
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.25);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .bonus-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 10px;
+    padding-right: 48px;
+  }
+
+  .bonus-card p { font-size: 14px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+
+  .bonus-value {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .bonus-value s { color: var(--muted); opacity: 0.7; }
+
+  .bonus-free {
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--cyan);
+    font-weight: 700;
+    margin-left: 10px;
+  }
+
+  /* FOR WHO */
+  .forwho-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .forwho-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .forwho-dot {
+    width: 8px; height: 8px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple-light));
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  .forwho-item p { font-size: 14px; color: var(--text); line-height: 1.5; }
+
+  /* GUARANTEE */
+  .guarantee-wrap {
+    max-width: 620px;
+    margin: 0 auto;
+    background: var(--surface2);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 24px;
+    padding: 56px 48px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(0,212,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .guarantee-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .guarantee-icon {
+    width: 64px; height: 64px;
+    margin: 0 auto 28px;
+    border: 2px solid rgba(0,212,255,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .guarantee-icon svg {
+    width: 28px; height: 28px;
+    stroke: var(--cyan);
+    stroke-width: 1.8;
+    fill: none;
+  }
+
+  .guarantee-wrap h2 {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .guarantee-wrap p { font-size: 16px; color: var(--muted); max-width: 440px; margin: 0 auto; }
+
+  /* FAQ */
+  .faq-list { display: grid; gap: 10px; }
+
+  .faq-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    padding: 22px 28px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .faq-q:hover { color: var(--cyan); }
+
+  .faq-icon {
+    width: 22px; height: 22px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .faq-icon svg {
+    width: 10px; height: 10px;
+    stroke: var(--cyan);
+    stroke-width: 2.5;
+    fill: none;
+    transition: transform 0.3s;
+  }
+
+  .faq-item.open .faq-icon svg { transform: rotate(180deg); }
+  .faq-item.open .faq-icon { border-color: rgba(0,212,255,0.3); }
+
+  .faq-a {
+    display: none;
+    padding: 0 28px 22px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .faq-item.open .faq-a { display: block; }
+
+  /* CTA FINAL */
+  .cta-final {
+    padding: 120px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-final::before {
+    content: '';
+    position: absolute;
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.04) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .cta-final-inner { max-width: 580px; margin: 0 auto; position: relative; z-index: 1; }
+
+  .cta-final h2 {
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    color: #fff;
+    margin-bottom: 16px;
+    letter-spacing: -0.03em;
+  }
+
+  .cta-final > .cta-final-inner > p {
+    color: var(--muted);
+    font-size: 18px;
+    margin-bottom: 48px;
+  }
+
+  .cta-price-block { margin-bottom: 32px; }
+
+  .cta-price-old {
+    font-size: 18px;
+    color: var(--muted);
+    text-decoration: line-through;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .cta-price-new {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .cta-price-new sup {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--cyan);
+    vertical-align: super;
+  }
+
+  .cta-price-new sub {
+    font-size: 22px;
+    color: var(--muted);
+    vertical-align: baseline;
+  }
+
+  .cta-btn-main {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 100%);
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: center;
+    padding: 22px 56px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 40px rgba(0,212,255,0.25);
+    text-transform: uppercase;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .cta-btn-main:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 60px rgba(0,212,255,0.4);
+  }
+
+  .cta-micro {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    height: 1px;
+    max-width: 920px;
+    margin: 0 auto;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  footer p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* STICKY MOBILE */
+  .sticky-mobile {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(4,4,14,0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    z-index: 99;
+  }
+
+  .sticky-mobile a {
+    display: block;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px;
+    border-radius: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* FADE IN */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 800px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+    .book-wrap { order: -1; }
+    .method-card { grid-template-columns: auto 1fr; }
+    .method-badge { display: none; }
+    .sticky-mobile { display: block; }
+    body { padding-bottom: 68px; }
+    .guarantee-wrap { padding: 36px 24px; }
+    .cta-final { padding: 80px 24px; }
+  }
+
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 1.9rem; }
+    .section h2 { font-size: 1.7rem; }
+    .faq-q { font-size: 14px; padding: 18px 20px; }
+    .faq-a { padding: 0 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="urgency-bar">
+  Precio de lanzamiento — $19 USD &nbsp;&middot;&nbsp; Sube a $47 pronto
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-tag">Ebook digital &nbsp;&middot;&nbsp; Acceso inmediato</div>
+      <h1>¿Cuánto dinero estás dejando de ganar cada semana por no saber <span class="accent">usar la IA?</span></h1>
+      <p class="hero-sub">
+        El sistema exacto de <strong>5 horas semanales</strong> que personas en Latinoamérica están usando para generar sus primeros <strong>$500 USD al mes</strong> — sin experiencia técnica y sin inversión inicial.
+      </p>
+      <div class="price-row">
+        <span class="price-old">$47 USD</span>
+        <span class="price-new"><span class="price-currency">$</span>19</span>
+        <span style="font-size:16px;color:var(--muted);align-self:flex-end;padding-bottom:6px">USD</span>
+      </div>
+      <p class="price-note">Valor total del paquete: $123 USD</p>
+      <a href="LINK_HOTMART" class="cta-btn">Quiero acceso inmediato</a>
+      <div class="hero-trust-row">
+        <span class="trust-item"><span class="trust-dot"></span>Pago seguro vía Hotmart</span>
+        <span class="trust-item"><span class="trust-dot"></span>Garantía 7 días</span>
+        <span class="trust-item"><span class="trust-dot"></span>Descarga instantánea</span>
+      </div>
+    </div>
+    <div class="book-wrap">
+      <div class="book-visual">
+        <span class="book-ai-text">IA</span>
+        <div class="book-visual-title">Dinero con IA</div>
+        <div class="book-visual-sub">El Sistema de 5 Horas Semanales Para Generar tus Primeros $500 USD al Mes</div>
+        <div class="book-author-line">Sebastian Bedoya</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="section bg-surface">
+  <div class="section-inner">
+    <p class="eyebrow fade-in">El problema real</p>
+    <h2 class="fade-in">Sabes que la IA es una oportunidad.<br>Pero no sabes cómo convertirla en dinero.</h2>
+    <div class="problem-grid" style="margin-top:48px">
+      <div class="problem-card fade-in">
+        <div class="problem-number">01</div>
+        <h3>Información sin dirección</h3>
+        <p>Llevas meses viendo videos sobre IA. Pero nadie te da la ruta específica que termina en dinero real en tu cuenta.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-number">02</div>
+        <h3>Intentaste y no funcionó</h3>
+        <p>Probaste ChatGPT, generaste cosas... y no supiste cómo cobrar por eso. El contenido gratuito es superficial o técnicamente inalcanzable.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-number">03</div>
+        <h3>El tiempo no espera</h3>
+        <p>Cada semana que pasa sin un sistema claro, otros están cerrando sus primeros clientes. El mercado no se detiene.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- BENEFITS -->
+<section class="section">
+  <div class="section-inner">
+    <p class="eyebrow fade-in">Qué incluye</p>
+    <h2 class="fade-in">Todo lo que necesitas para empezar esta semana</h2>
+    <p class="section-lead fade-in">No teoría. Un sistema ejecutable con instrucciones exactas, plantillas listas y casos reales.</p>
+    <div class="benefits-grid">
+      <div class="benefit-item fade-in">
+        <div class="benefit-mark"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <p>Los 5 métodos probados para monetizar IA hoy, sin programar</p>
+      </div>
+      <div class="benefit-item fade-in">
+        <div class="benefit-mark"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <p>Los prompts exactos que usarás con ChatGPT desde el día 1</p>
+      </div>
+      <div class="benefit-item fade-in">
+        <div class="benefit-mark"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <p>Cómo conseguir tus primeros clientes en 7 días sin publicidad paga</p>
+      </div>
+      <div class="benefit-item fade-in">
+        <div class="benefit-mark"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <p>Plan de 30 días con tareas específicas para cada semana</p>
+      </div>
+      <div class="benefit-item fade-in">
+        <div class="benefit-mark"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <p>Plantillas y casos reales de personas en Latinoamérica</p>
+      </div>
+      <div class="benefit-item fade-in">
+        <div class="benefit-mark"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <p>Sistema de 5 horas semanales — funciona con cualquier agenda</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODS -->
+<section class="section bg-surface">
+  <div class="section-inner">
+    <p class="eyebrow fade-in">Los 5 métodos</p>
+    <h2 class="fade-in">Elige el que se adapte a ti.<br>Todos generan ingresos reales.</h2>
+    <div class="methods-list" style="margin-top:48px">
+      <div class="method-card fade-in">
+        <div class="method-num">01</div>
+        <div class="method-content">
+          <h3>Copywriting con IA</h3>
+          <p>Escribe posts, emails y páginas de ventas para negocios con ChatGPT. Cobra entre $30 y $150 USD por trabajo.</p>
+        </div>
+        <div class="method-badge">$20–40/hora</div>
+      </div>
+      <div class="method-card fade-in">
+        <div class="method-num">02</div>
+        <div class="method-content">
+          <h3>Gestión de Contenido para Negocios</h3>
+          <p>Maneja las redes de negocios locales con mensualidad fija. Con 5 clientes a $100/mes tienes $500 USD recurrentes.</p>
+        </div>
+        <div class="method-badge">$500+/mes</div>
+      </div>
+      <div class="method-card fade-in">
+        <div class="method-num">03</div>
+        <div class="method-content">
+          <h3>Productos Digitales con IA</h3>
+          <p>Crea ebooks, guías y recursos con IA. Súbelos a Hotmart y genera ingresos pasivos.</p>
+        </div>
+        <div class="method-badge">Ingreso pasivo</div>
+      </div>
+      <div class="method-card fade-in">
+        <div class="method-num">04</div>
+        <div class="method-content">
+          <h3>Edición de Video con IA</h3>
+          <p>Edita videos para creadores de contenido con CapCut e IA. Cobra $15–80 USD por video en la mitad del tiempo.</p>
+        </div>
+        <div class="method-badge">$15–80/video</div>
+      </div>
+      <div class="method-card fade-in">
+        <div class="method-num">05</div>
+        <div class="method-content">
+          <h3>Venta de Prompts Premium</h3>
+          <p>Crea y vende packs de prompts especializados a $17–27 USD. Los creas una vez y los vendes miles de veces.</p>
+        </div>
+        <div class="method-badge">$17–27/pack</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BONUSES -->
+<section class="section">
+  <div class="section-inner">
+    <p class="eyebrow fade-in">Bonos incluidos — sin costo adicional</p>
+    <h2 class="fade-in">Todo esto también es tuyo hoy</h2>
+    <div class="bonuses-grid" style="margin-top:48px">
+      <div class="bonus-card fade-in">
+        <div class="bonus-label">Bono 1</div>
+        <h3>Pack de 50 Prompts Listos para Usar</h3>
+        <p>Los prompts exactos para copywriting, gestión de contenido y productos digitales. Copia, pega, cobra.</p>
+        <div class="bonus-value"><s>$27 USD</s><span class="bonus-free">Gratis</span></div>
+      </div>
+      <div class="bonus-card fade-in">
+        <div class="bonus-label">Bono 2</div>
+        <h3>Plantilla de Propuesta que Cierra Clientes</h3>
+        <p>El mensaje exacto que envías a un negocio para conseguir tu primer cliente. Adaptable a cualquier nicho.</p>
+        <div class="bonus-value"><s>$17 USD</s><span class="bonus-free">Gratis</span></div>
+      </div>
+      <div class="bonus-card fade-in">
+        <div class="bonus-label">Bono 3</div>
+        <h3>Tracker de Ingresos en Google Sheets</h3>
+        <p>Controla clientes, pagos y metas en una hoja lista para usar desde el primer día.</p>
+        <div class="bonus-value"><s>$12 USD</s><span class="bonus-free">Gratis</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR WHO -->
+<section class="section bg-surface">
+  <div class="section-inner">
+    <p class="eyebrow fade-in">Para quién es</p>
+    <h2 class="fade-in">Este sistema es para ti si...</h2>
+    <div class="forwho-grid" style="margin-top:48px">
+      <div class="forwho-item fade-in"><div class="forwho-dot"></div><p>Eres estudiante o recién graduado buscando ingresos extra</p></div>
+      <div class="forwho-item fade-in"><div class="forwho-dot"></div><p>Tienes un trabajo pero quieres construir algo propio</p></div>
+      <div class="forwho-item fade-in"><div class="forwho-dot"></div><p>Estás en Latinoamérica y quieres ganar en dólares</p></div>
+      <div class="forwho-item fade-in"><div class="forwho-dot"></div><p>Quieres empezar un negocio digital sin gran inversión</p></div>
+      <div class="forwho-item fade-in"><div class="forwho-dot"></div><p>Sabes que la IA es una oportunidad pero no sabes cómo empezar</p></div>
+      <div class="forwho-item fade-in"><div class="forwho-dot"></div><p>Solo tienes unas pocas horas semanales disponibles</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- GUARANTEE -->
+<section class="section">
+  <div class="section-inner">
+    <div class="guarantee-wrap fade-in">
+      <div class="guarantee-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6L12 2z"/></svg>
+      </div>
+      <h2>Garantía de 7 días sin preguntas</h2>
+      <p>Si implementas el sistema y sientes que no valió lo que pagaste, te devolvemos cada centavo. Sin formularios. Sin justificaciones. Tu riesgo es cero.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section bg-surface">
+  <div class="section-inner">
+    <p class="eyebrow fade-in">Preguntas frecuentes</p>
+    <h2 class="fade-in" style="margin-bottom:48px">Todo lo que quieres saber</h2>
+    <div class="faq-list">
+      <div class="faq-item fade-in">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Necesito saber programar o tener conocimientos técnicos?
+          <span class="faq-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></span>
+        </button>
+        <div class="faq-a">No. Todo el sistema funciona con herramientas visuales. Si puedes escribir en WhatsApp y navegar en internet, puedes ejecutar esto. ChatGPT, Canva y CapCut tienen interfaces simples sin ningún requisito técnico.</div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Cuánto tiempo tarda en generar los primeros ingresos?
+          <span class="faq-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></span>
+        </button>
+        <div class="faq-a">Con el método de servicios, entre 7 y 21 días si eres constante. Con productos digitales, entre 3 y 8 semanas. Depende principalmente de cuántas horas le dediques y si sigues el plan de 30 días.</div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Funciona desde Colombia, México, Argentina, Perú?
+          <span class="faq-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></span>
+        </button>
+        <div class="faq-a">Sí. El sistema fue diseñado para el mercado hispanohablante. Los clientes que buscarás están en toda Latinoamérica y los productos digitales se venden en todos los países.</div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Necesito pagar por ChatGPT u otras herramientas?
+          <span class="faq-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></span>
+        </button>
+        <div class="faq-a">No. Todo el sistema puede ejecutarse con la versión gratuita de ChatGPT y herramientas como Canva, CapCut y Google Docs sin costo. Solo después de facturar tus primeros ingresos tiene sentido invertir en versiones de pago.</div>
+      </div>
+      <div class="faq-item fade-in">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Qué pasa si no me sirve el ebook?
+          <span class="faq-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></span>
+        </button>
+        <div class="faq-a">Tienes 7 días de garantía total. Si lo lees y sientes que no valió lo que pagaste, te devolvemos el dinero completo sin preguntas ni formularios complicados.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final">
+  <div class="cta-final-inner">
+    <p class="eyebrow fade-in" style="text-align:center;margin-bottom:16px">El mercado no va a esperarte</p>
+    <h2 class="fade-in">Empieza esta semana.</h2>
+    <p class="fade-in">Cada semana hay más negocios que necesitan estos servicios. El mejor momento para empezar es hoy.</p>
+    <div class="cta-price-block fade-in">
+      <span class="cta-price-old">Valor total del paquete: $123 USD</span>
+      <div class="cta-price-new"><sup>$</sup>19<sub> USD</sub></div>
+    </div>
+    <a href="LINK_HOTMART" class="cta-btn-main fade-in">Quiero acceso inmediato por $19 USD</a>
+    <p class="cta-micro fade-in">Pago seguro · Acceso instantáneo · Garantía 7 días</p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Dinero con IA — Sebastian Bedoya · Todos los derechos reservados</p>
+  <p>Este producto se vende a través de Hotmart. Los resultados varían según la dedicación de cada persona.</p>
+</footer>
+
+<div class="sticky-mobile">
+  <a href="LINK_HOTMART">Acceso inmediato — $19 USD</a>
+</div>
+
+<script>
+  function toggleFaq(btn) {
+    btn.closest('.faq-item').classList.toggle('open');
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
